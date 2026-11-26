@@ -3,6 +3,28 @@
 
 {% with host=request.get_host %}
 
+<!-- Top info strip: every contact detail the Contact Us page shows
+     (address, postal, both phone lines, email) + working hours, all
+     from the real contacts() context processor
+     (apps/home/context_processors.py) -- not a separate hardcoded copy.
+     Centered and plain text (2026-10-29, after the first icon-strip
+     pass came back "not even legible"). -->
+<div class="rounded-sm shadow-sm overflow-hidden" style="background:#0E4E80">
+    <div class="max-w-8xl mx-auto px-4 py-2 flex flex-wrap items-center justify-center text-center gap-x-2 gap-y-1" style="font-family:'Barlow Condensed';font-weight:500;font-size:13px;color:#fff">
+        <span>{{ address }}</span>
+        <span style="color:rgba(255,255,255,0.45)">&bull;</span>
+        <span>{{ postal }}</span>
+        <span style="color:rgba(255,255,255,0.45)">&bull;</span>
+        <a href="tel:+254204916713" class="hover:text-[#fdbe13]">{{ landline }}</a>
+        <span style="color:rgba(255,255,255,0.45)">&bull;</span>
+        <a href="tel:+254724820908" class="hover:text-[#fdbe13]">{{ mobile }}</a>
+        <span style="color:rgba(255,255,255,0.45)">&bull;</span>
+        <a href="mailto:{{ email }}" class="hover:text-[#fdbe13]">{{ email }}</a>
+        <span style="color:rgba(255,255,255,0.45)">&bull;</span>
+        <span>Mon&nbsp;&ndash;&nbsp;Fri, 8am&nbsp;&ndash;&nbsp;5pm</span>
+    </div>
+</div>
+
 <header class="bg-white shadow-sm border border-solid border-gray-300 p-3 rounded-sm w-full mx-auto px-2 text-black">
     <div class="max-w-8xl mx-auto">
         <div class="flex items-center justify-between gap-4">

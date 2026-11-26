@@ -1,7 +1,31 @@
-
 {% load static %}
 
-<!-- Footer with smooth entrance animation -->
+{% comment %}
+Visual design from Claude Design's footer redesign (brief:
+docs/claude-design-footer-brief-2026-10-29.md), delivered as
+templates/new_templates/footer.html. Converted into this real template,
+keeping every {{ }} binding from Appendix A wired to the real data --
+plus fixes to what it got wrong:
+  - Added the actual University of Nairobi crest (static/images/UoN
+    CREST_new-01.png) next to the UONAA logo -- the mockup only
+    rendered footer_logo_url (with a text-fallback badge for a "no
+    logo" case that can't happen, since that variable always resolves
+    to a default), never the University's own crest.
+  - The "About" column had both a dead `href="#"` "Core Values" link
+    AND a separate real "Mission & Vision" link -- merged back into
+    the one real link the rest of the site uses (url_mission_vision).
+  - Phone hrefs used `tel:{{ landline }}`/`tel:{{ mobile }}` directly,
+    which renders as e.g. "tel:020 491 6713" (spaces, no country code,
+    doesn't dial) -- switched to the same tel:+254... intl format
+    uon_alumni_contact_us.html already uses for these same two numbers.
+  - "Three categories, lifetime membership available" in the Join
+    CTA was invented -- MembershipTier has 13 real rows, not 3.
+    Reworded to a true, non-specific claim.
+  - x-intersect isn't available (only core Alpine.js is loaded in
+    base.html, no @alpinejs/intersect plugin) -- kept this file's own
+    IntersectionObserver fade-in instead.
+{% endcomment %}
+
 <div class="relative max-w-8xl mx-auto rounded-sm overflow-hidden opacity-0 translate-y-8 transition-all duration-700 ease-out"
      x-data="{ footerVisible: false }"
      x-init="$nextTick(() => {
@@ -16,156 +40,178 @@
          observer.observe($el);
      })"
      :class="{ 'opacity-100 translate-y-0': footerVisible, 'opacity-0 translate-y-8': !footerVisible }">
-    
-    <!-- Background Image as img tag -->
-    <img src="{{ footer_background_url }}"
-         class="absolute inset-0 w-full h-full object-cover object-center"
-         alt="Footer background">
-    
-    <!-- Overlay - improved gradient for better text contrast -->
-    <div class="absolute inset-0 bg-linear-to-t from-gray-900/90  to-gray-900/30"></div>
-    
-    <!-- Footer Content -->
-    <footer class="relative container mx-auto p-0 md:p-8 xl:px-0">
-        <div class="mx-auto max-w-7xl px-6 pb-2 pt-5">
-            <div class="xl:grid xl:grid-cols-3 xl:gap-8">
-                <div class="space-y-5 items-center content-center">
-                    <div>
-                        <a href="{{url_home}}">
-                            <div class="flex items-center space-x-2 text-2xl font-medium">
-                                <img src="{{ footer_logo_url }}"
-                                     width="96"
-                                     height="96"
-                                     class="w-36 transition-transform duration-300 hover:scale-105"
-                                     alt="UoN Alumni Logo">
-                            </div>
-                        </a>
-                    </div>
-                    <div class="max-w-md pr-16 text-md text-white">
-                        <h4 class="text-md font-semibold">University of Nairobi Alumni Association</h4>
-                        <span class="text-sm text-white/80">Est. 2005</span>
-                    </div>
-                    <div class="flex space-x-4">
-                        <a href="{{ url_linkedin }}" target="_blank" class="text-gray-200 hover:text-white transition-all duration-300 hover:scale-110 transform">
-                            <span class="sr-only">Linkedin</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-linkedin h-5 w-5" viewBox="0 0 16 16">
-                                <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
-                            </svg>
-                        </a>
-                        <a href="{{ url_twitter }}" target="_blank" class="text-gray-200 hover:text-white transition-all duration-300 hover:scale-110 transform">
-                            <span class="sr-only">Twitter</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-twitter-x h-5 w-5" viewBox="0 0 16 16">
-                                <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
-                            </svg>
-                        </a>
-                        <a href="{{ url_facebook }}" target="_blank" class="text-gray-200 hover:text-white transition-all duration-300 hover:scale-110 transform">
-                            <span class="sr-only">Facebook</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-facebook h-5 w-5" viewBox="0 0 16 16">
-                                <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
-                            </svg>
-                        </a>
-                        <a href="" target="_blank" class="text-gray-200 hover:text-white transition-all duration-300 hover:scale-110 transform">
-                            <span class="sr-only">Instagram</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-instagram h-5 w-5" viewBox="0 0 16 16">
-                                <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-                <div class="mt-16 grid grid-cols-2 gap-8 xl:col-span-2 xl:mt-0 tracking-wide">
-                    <div class="md:grid md:grid-cols-2 md:gap-8">
-                        <div>
-                            <h3 class="text-xl uppercase font-medium leading-6 text-white border-l-4 border-white/50 pl-3">About</h3>
-                            <ul role="list" class="mt-6 space-y-3">
-                                <li>
-                                    <a href="{{ url_mission_vision }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Core Values, Mission & Vision</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_history }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">History</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_exec }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Executive Committee</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_secretariat }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Secretariat</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_chapters }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Chapters</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_partners }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Partners</a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="mt-10 md:mt-0">
-                            <h3 class="text-xl uppercase font-medium leading-6 text-white border-l-4 border-white/50 pl-3">Membership</h3>
-                            <ul role="list" class="mt-6 space-y-3">
-                                <li>
-                                    <a href="{{ url_register }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Register</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_categories_benefits }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Categories & Benefits</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_alumni_card }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Alumni Digital ID</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_corporates }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Corporates</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="md:grid md:grid-cols-2 md:gap-8">
-                        <div>
-                            <h3 class="text-xl uppercase font-medium leading-6 text-white border-l-4 border-white/50 pl-3">Site links</h3>
-                            <ul role="list" class="mt-6 space-y-3">
-                                <li>
-                                    <a href="{{ url_newsletters }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">News Letters</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_careers }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Careers</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_downloads }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Downloads</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_terms }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Terms of Service</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_privacy }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Privacy Policy</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_cookies }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Cookie Policy</a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="mt-10 md:mt-0">
-                            <h3 class="text-xl uppercase font-medium leading-6 text-white border-l-4 border-white/50 pl-3">Contact Us</h3>
-                            <ul role="list" class="mt-6 space-y-3">
-                                <li>
-                                    <a href="{{ url_contact }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Contacts</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_contact }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Address</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_contact }}" class="text-md font-light leading-6 text-white/90 hover:text-white hover:pl-3 transition-all duration-300 block">Location</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-8 border-t border-white/30 pt-8 sm:mt-20 lg:mt-24">
-                <div class="text-balance text-center text-white/80 text-sm">
-                    Copyright © {{date}}. <a href="{{url_home}}" class="hover:text-white hover:underline transition">{{ name_title }}</a>
-                    <br> 
-                    <span class="text-xs text-white/60">
-                        Crafted by RUBEN at
-                        <a rel="noopener" href="" class="hover:text-white hover:underline transition">Blue Notes Studios.</a>
-                    </span>
-                </div>
-            </div>
+
+<footer>
+
+  <!-- ========== CONTACT BAND ========== -->
+  <section class="bg-[#38b6ff] text-[#0b1420] border-t border-black/10">
+    <div class="max-w-[1280px] mx-auto px-6 md:px-12 py-12">
+
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-7">
+        <div>
+          <div class="font-condensed font-bold text-[11px] tracking-[0.26em] uppercase text-[#0b1420]/70 mb-2.5">
+            Reach the Secretariat
+          </div>
+          <h2 class="font-condensed font-bold text-[28px] md:text-[40px] leading-none tracking-tight text-[#0b1420]">
+            Write to us. Call us. Come and see us.
+          </h2>
         </div>
-    </footer>
+        <a href="{{ url_contact }}"
+           class="font-condensed font-bold text-xs tracking-[0.14em] uppercase text-[#0b1420] border-b-[1.5px] border-[#0b1420] pb-[3px] hover:opacity-70 transition-colors self-start md:self-end">
+          Full contact page &rarr;
+        </a>
+      </div>
+
+      <!-- Spec-sheet plate -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-black/10 bg-white">
+        <!-- Address -->
+        <div class="p-6 border-b sm:border-b lg:border-b-0 sm:border-r border-black/10">
+          <div class="font-condensed font-bold text-[10px] tracking-[0.22em] uppercase text-[#0b1420] mb-2">Address</div>
+          <div class="font-condensed font-bold text-[15px] leading-snug text-[#0b1420]">
+            {{ address }}
+          </div>
+        </div>
+        <!-- Postal -->
+        <div class="p-6 border-b lg:border-b-0 lg:border-r border-black/10">
+          <div class="font-condensed font-bold text-[10px] tracking-[0.22em] uppercase text-[#0b1420] mb-2">Postal</div>
+          <div class="font-condensed font-bold text-[15px] leading-snug text-[#0b1420]">
+            {{ postal }}
+          </div>
+        </div>
+        <!-- Phone -->
+        <div class="p-6 border-b sm:border-b lg:border-b-0 sm:border-r border-black/10">
+          <div class="font-condensed font-bold text-[10px] tracking-[0.22em] uppercase text-[#0b1420] mb-2">Phone</div>
+          <a href="tel:+254204916713" class="block font-condensed font-bold text-[17px] leading-snug text-[#0b1420] hover:underline transition-colors">
+            {{ landline }}
+          </a>
+          <a href="tel:+254724820908" class="block font-condensed font-bold text-[17px] leading-snug text-[#0b1420] hover:underline transition-colors">
+            {{ mobile }}
+          </a>
+        </div>
+        <!-- Email -->
+        <div class="p-6">
+          <div class="font-condensed font-bold text-[10px] tracking-[0.22em] uppercase text-[#0b1420] mb-2">Email</div>
+          <a href="mailto:{{ email }}" class="block font-condensed font-bold text-[17px] leading-snug text-[#0b1420] hover:underline transition-colors break-all">
+            {{ email }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== NAV + MOTTO BAND ========== -->
+  <section class="bg-[#38b6ff] text-[#0b1420]">
+    <div class="max-w-[1280px] mx-auto px-6 md:px-12 pt-14 pb-10">
+
+      <!-- Motto + crests + social -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-8 pb-9 mb-12 border-b border-[#0b1420]/20">
+
+        <!-- Crests + wordmark -->
+        <a href="{{ url_home }}" class="inline-flex items-center gap-3 group">
+          <img src="{% static 'images/UoN CREST_new-01.png' %}" alt="University of Nairobi" class="h-11 w-auto">
+          <img src="{{ footer_logo_url }}" alt="{{ name_title }}" class="h-11 w-auto">
+          <span class="font-condensed font-bold text-[15px] tracking-[0.1em] uppercase text-[#0b1420] leading-tight">
+            UONAA
+            <small class="block font-normal text-[10px] tracking-[0.22em] text-[#0b1420]/60 mt-1">
+              {{ name_title }} &middot; Est. 2005
+            </small>
+          </span>
+        </a>
+
+        <!-- Motto -->
+        <div class="font-condensed font-bold text-[22px] md:text-[30px] leading-none tracking-tight text-[#fdbe13]">
+          "Our Alumni Our Strength!"
+        </div>
+
+        <!-- Social -->
+        <div class="flex gap-2.5">
+          {% if url_linkedin %}
+            <a href="{{ url_linkedin }}" aria-label="LinkedIn" target="_blank" rel="noopener"
+               class="w-9 h-9 inline-flex items-center justify-center border border-[#0b1420]/40 text-[#0b1420] hover:bg-[#0b1420] hover:text-[#38b6ff] transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h4v4H4V4Zm0 6h4v10H4V10Zm6 0h4v2a4 4 0 0 1 8 0v8h-4v-7a1 1 0 0 0-2 0v7h-4a1 1 0 0 1-1-1V10h-1Z"/></svg>
+            </a>
+          {% endif %}
+          {% if url_twitter %}
+            <a href="{{ url_twitter }}" aria-label="X / Twitter" target="_blank" rel="noopener"
+               class="w-9 h-9 inline-flex items-center justify-center border border-[#0b1420]/40 text-[#0b1420] hover:bg-[#0b1420] hover:text-[#38b6ff] transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 3h3l-7 8 8 10h-6l-5-6-5 6H3l7-8L2 3h6l5 6 5-6Z"/></svg>
+            </a>
+          {% endif %}
+          {% if url_facebook %}
+            <a href="{{ url_facebook }}" aria-label="Facebook" target="_blank" rel="noopener"
+               class="w-9 h-9 inline-flex items-center justify-center border border-[#0b1420]/40 text-[#0b1420] hover:bg-[#0b1420] hover:text-[#38b6ff] transition-colors">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 7h3V3h-3a4 4 0 0 0-4 4v3H7v4h3v8h4v-8h3l1-4h-4V7Z"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Nav columns -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+        <!-- About -->
+        <div>
+          <div class="font-condensed font-bold text-[11px] tracking-[0.26em] uppercase text-[#0b1420] mb-5">About</div>
+          <ul class="flex flex-col gap-2.5">
+            <li><a href="{{ url_mission_vision }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Core Values, Mission &amp; Vision</a></li>
+            <li><a href="{{ url_history }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">History</a></li>
+            <li><a href="{{ url_exec }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Executive Committee</a></li>
+            <li><a href="{{ url_secretariat }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Secretariat</a></li>
+            <li><a href="{{ url_chapters }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Chapters</a></li>
+            <li><a href="{{ url_partners }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Partners</a></li>
+          </ul>
+        </div>
+
+        <!-- Membership -->
+        <div>
+          <div class="font-condensed font-bold text-[11px] tracking-[0.26em] uppercase text-[#0b1420] mb-5">Membership</div>
+          <ul class="flex flex-col gap-2.5">
+            <li><a href="{{ url_register }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Register</a></li>
+            <li><a href="{{ url_categories_benefits }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Categories &amp; Benefits</a></li>
+            <li><a href="{{ url_alumni_card }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Alumni Digital ID</a></li>
+            <li><a href="{{ url_corporates }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Corporates</a></li>
+          </ul>
+        </div>
+
+        <!-- Site -->
+        <div>
+          <div class="font-condensed font-bold text-[11px] tracking-[0.26em] uppercase text-[#0b1420] mb-5">Site</div>
+          <ul class="flex flex-col gap-2.5">
+            <li><a href="{{ url_newsletters }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Newsletters</a></li>
+            <li><a href="{{ url_careers }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Careers</a></li>
+            <li><a href="{{ url_downloads }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Downloads</a></li>
+            <li><a href="{{ url_terms }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Terms of Service</a></li>
+            <li><a href="{{ url_privacy }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Privacy Policy</a></li>
+            <li><a href="{{ url_cookies }}" class="text-[14px] font-medium leading-relaxed text-white hover:underline transition-colors">Cookie Policy</a></li>
+          </ul>
+        </div>
+
+        <!-- Join CTA -->
+        <div>
+          <div class="font-condensed font-bold text-[11px] tracking-[0.26em] uppercase text-[#0b1420] mb-5">Join UONAA</div>
+          <p class="text-[13px] leading-relaxed text-[#0b1420] mb-4">
+            The alumni register is open, with membership categories to suit every stage of your career — including lifetime options.
+          </p>
+          <a href="{{ url_register }}"
+             class="inline-flex items-center gap-2 bg-[#fdbe13] text-black font-condensed font-bold text-[13px] tracking-[0.14em] uppercase px-5 py-3 hover:bg-[#ffd04a] transition-colors">
+            Register as a member &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BOTTOM BAR ========== -->
+  <section class="bg-[#38b6ff] text-[#0b1420]">
+    <div class="max-w-[1280px] mx-auto px-6 md:px-12 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="text-xs text-[#0b1420]/80">
+        Copyright &copy; {{ date }}.
+        <a href="{{ url_home }}" class="text-[#0b1420] font-semibold hover:underline transition-colors">{{ name_title }}</a>.
+      </div>
+      <div class="text-xs text-[#0b1420]/80 font-condensed tracking-wider">
+        Crafted by <b class="text-[#0b1420] font-semibold">RUBEN</b> at Blue Notes Studios.
+      </div>
+    </div>
+  </section>
+</footer>
 </div>

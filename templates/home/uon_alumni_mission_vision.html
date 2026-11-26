@@ -37,7 +37,7 @@ the way a hardcoded copy would.
             treatment of these same three fields. No wrapping card
             around the row, same reasoning as the core-values grid below.
             {% endcomment %}
-            <div class="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="mx-auto max-w-5xl grid grid-cols-1 sm:grid-cols-3 gap-6">
                 {% for item in motto_vision_mission %}
                 <div class="rounded-sm shadow-sm border border-solid border-gray-200 bg-white overflow-hidden p-6" style="border-top:3px solid {% if item.page_key == 'motto' %}#fdbe13{% else %}#38b6ff{% endif %}">
                     <div style="font-family:'Barlow Condensed';font-weight:600;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#0E4E80;margin-bottom:10px">{{ item.title }}</div>
@@ -52,8 +52,8 @@ the way a hardcoded copy would.
 
             <!-- Core Values -->
             {% if core_values_article %}
-            <section class="rounded-sm shadow-sm border border-solid border-gray-200 bg-white overflow-hidden py-10 px-6">
-                <div class="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-10 items-start">
+            <section class="max-w-5xl mx-auto rounded-sm shadow-sm border border-solid border-gray-200 bg-white overflow-hidden py-10 px-6">
+                <div class="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-10 items-start">
                     <div style="font-family:'Barlow Condensed';font-weight:700;font-size:28px;color:#0E4E80;line-height:1;letter-spacing:-0.02em">{{ core_values_article.title }}</div>
                     {% if core_values_intro %}<p class="text-sm text-slate-600 leading-relaxed max-w-2xl">{{ core_values_intro }}</p>{% endif %}
                 </div>
@@ -65,8 +65,13 @@ the way a hardcoded copy would.
             article/tier-card treatment elsewhere), so the fixed
             page_background_url backdrop shows through between them
             instead of being hidden behind one card holding all six.
+            max-w-5xl here too, to line up with the card above and the
+            motto/vision/mission row (2026-10-29, second pass -- the
+            first pass only narrowed the text inside these cards, not
+            the cards themselves, which still spanned the full page
+            width).
             {% endcomment %}
-            <div class="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="mx-auto max-w-5xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {% for value in core_values_items %}
                 <div class="rounded-sm shadow-sm border border-solid border-gray-200 bg-white overflow-hidden p-6" style="border-top:3px solid #38b6ff">
                     <div style="font-family:'Barlow Condensed';font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#38b6ff;font-weight:700;margin-bottom:6px">{{ forloop.counter|stringformat:"02d" }}</div>
@@ -91,7 +96,7 @@ the way a hardcoded copy would.
                 </div>
             </section>
         {% else %}
-            <section class="rounded-sm shadow-sm border border-solid border-gray-200 bg-white overflow-hidden">
+            <section class="max-w-5xl mx-auto rounded-sm shadow-sm border border-solid border-gray-200 bg-white overflow-hidden">
                 <p class="p-8 text-center text-gray-500">Content being prepared.</p>
             </section>
         {% endif %}
