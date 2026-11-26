@@ -6,7 +6,7 @@ from dateutil.relativedelta import relativedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.mail import send_mail
@@ -28,7 +28,7 @@ from reportlab.platypus import Image as RLImage, Paragraph, SimpleDocTemplate, S
 
 from apps.home.forms import (
     AlumniDigitalIDApplicationForm, AlumniProfileForm, AlumniRegistrationForm, ContactForm,
-    MembershipUpdateForm, ProfileClaimCodeForm, ProfileClaimSearchForm,
+    MembershipUpdateForm, PhoneLoginRequestForm, ProfileClaimCodeForm, ProfileClaimSearchForm,
 )
 from apps.home.models import*
 from apps.home.payments import initiate_payment
@@ -1636,5 +1636,105 @@ class ProfileClaimContinueView(View):
             return redirect("home:uon_alumni_claim_search")
 
         return render(request, self.template_name, {"masked_email": _mask_email(claim.user.email)})
+
+
+class PhoneLoginRequestView(View):
+    """Step 1 of phone-as-login (todo.md 0.4, 2026-09-07) -- a phone number
+    is a real, parallel credential on templates/account/login.html, shown
+    next to "Continue with Google" so a visitor can pick either, not an
+    account-recovery detour. A correct code here logs the visitor in
+    directly (apps.user.backends.PhoneOTPBackend), no Google involved at
+    any point. Same IP-throttle/generic-response shape as
+    ProfileClaimSearchView's send_code -- match/no-match is never
+    disclosed here (stricter than the claim search's masked-preview
+    relaxation: this flow logs someone in, not just previews a record)."""
+
+    IP_THROTTLE_WINDOW_MINUTES = 15
+    IP_THROTTLE_MAX_REQUESTS = 8
+
+    def post(self, request, *args, **kwargs):
+        next_url = request.POST.get("next", "")
+        form = PhoneLoginRequestForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, "Enter a valid phone number.")
+            return redirect(self._login_url(next_url))
+
+        ip_address = _client_ip(request)
+        recent_count = ProfileClaimVerification.objects.filter(
+            ip_address=ip_address,
+            purpose=ProfileClaimVerification.Purpose.LOGIN,
+            created_at__gte=timezone.now() - timedelta(minutes=self.IP_THROTTLE_WINDOW_MINUTES),
+        ).count()
+        if ip_address and recent_count >= self.IP_THROTTLE_MAX_REQUESTS:
+            messages.error(request, "Too many attempts from your network. Please try again shortly.")
+            return redirect(self._login_url(next_url))
+
+        matched_user = _resolve_claim_match(None, form.cleaned_data["phone"])
+        claim = ProfileClaimVerification.objects.create(
+            user=matched_user, ip_address=ip_address,
+            channel=ProfileClaimVerification.Channel.PHONE,
+            purpose=ProfileClaimVerification.Purpose.LOGIN,
+        )
+        if matched_user is not None:
+            raw_code = ProfileClaimVerification.generate_code()
+            claim.set_code(raw_code)
+            claim.save(update_fields=["code_hash"])
+            transaction.on_commit(
+                lambda: async_task("apps.home.tasks.send_profile_claim_otp_phone", str(claim.pk), raw_code)
+            )
+
+        request.session["phone_login_claim_id"] = str(claim.pk)
+        request.session["phone_login_next"] = next_url
+        messages.info(request, "If that number is on file, we've sent a 6-digit code to it via WhatsApp.")
+        return redirect("home:phone_login_verify")
+
+    @staticmethod
+    def _login_url(next_url):
+        url = reverse("account_login")
+        return f"{url}?next={next_url}" if next_url else url
+
+
+class PhoneLoginVerifyView(View):
+    """Step 2 of phone-as-login -- ProfileClaimCodeForm is already generic
+    (a bare 6-digit code field), reused as-is. On success, authenticates
+    via apps.user.backends.PhoneOTPBackend and logs in directly -- no
+    Google redirect, unlike ProfileClaimContinueView above. Reuses the
+    SAME adapter.get_login_redirect_url() a Google login would land on
+    (staff-onboarding/alumni-registration/student-registration gates all
+    apply identically), since this view bypasses allauth's own login
+    pipeline entirely and nothing else runs that logic for it."""
+
+    template_name = "home/phone_login_verify.html"
+
+    def get(self, request, *args, **kwargs):
+        if not request.session.get("phone_login_claim_id"):
+            return redirect("account_login")
+        return render(request, self.template_name, {"form": ProfileClaimCodeForm()})
+
+    def post(self, request, *args, **kwargs):
+        claim_id = request.session.get("phone_login_claim_id")
+        if not claim_id:
+            return redirect("account_login")
+
+        form = ProfileClaimCodeForm(request.POST)
+        if not form.is_valid():
+            return render(request, self.template_name, {"form": form})
+
+        user = authenticate(request, claim_id=claim_id, code=form.cleaned_data["code"])
+        if user is None:
+            form.add_error(
+                "code", "That code is incorrect or has expired. Please try again or request a new one."
+            )
+            return render(request, self.template_name, {"form": form})
+
+        login(request, user)
+        request.session.pop("phone_login_claim_id", None)
+        next_url = request.session.pop("phone_login_next", "")
+
+        from allauth.account.adapter import get_adapter
+        adapter = get_adapter(request)
+        if next_url and adapter.is_safe_url(next_url):
+            return redirect(next_url)
+        return redirect(adapter.get_login_redirect_url(request))
 
 

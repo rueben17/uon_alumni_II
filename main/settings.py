@@ -149,6 +149,8 @@ AUTH_USER_MODEL = 'user.User'
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
+    # Phone-as-login OTP (todo.md 0.4) -- apps/user/backends.py.
+    'apps.user.backends.PhoneOTPBackend',
 ]
 
 # ─────────────────────────────────────────────
@@ -714,6 +716,17 @@ LOGGING = {
         'django.request': {
             'handlers': ['console'],
             'level': 'ERROR',
+            'propagate': False,
+        },
+        # apps.home.sms's WhatsAppGateway/LoggingSmsGateway only ever log
+        # the message it would have sent (no real Meta credentials yet,
+        # see that module's docstring) -- without this, the OTP code is
+        # generated, hashed, and thrown away with nowhere to read it
+        # locally. Runs under qcluster (python manage.py qcluster), not
+        # runserver -- that's the process that actually calls send_sms().
+        'apps.home.sms': {
+            'handlers': ['console'],
+            'level': 'INFO',
             'propagate': False,
         },
     },
