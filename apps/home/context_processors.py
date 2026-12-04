@@ -11,11 +11,11 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 
 DEFAULT_PAGE_BACKGROUND_URL = (
-    "https://res.cloudinary.com/doh3hvrdz/image/upload/v1786040065/"
+    "https://res.cloudinary.com/doh3hvrdz/image/upload/q_auto/f_auto/v1786040065/"
     "Fountain_of_Knowledge_-_Prof_Yanjik_k2qvyp.png"
 )
 DEFAULT_TOP_BANNER_URL = (
-    "https://res.cloudinary.com/doh3hvrdz/image/upload/v1/media/gallery/"
+    "https://res.cloudinary.com/doh3hvrdz/image/upload/q_auto/f_auto/v1/media/gallery/"
     "uploads/2026/04/27/old_pic_uon_great_court_yl18hh"
 )
 DEFAULT_SITE_LOGO_URL = (
@@ -23,7 +23,7 @@ DEFAULT_SITE_LOGO_URL = (
     "v1781224354/UONAA_Original_Logo_Blue_1_lgwkmu.png"
 )
 DEFAULT_FOOTER_BACKGROUND_URL = (
-    "https://res.cloudinary.com/doh3hvrdz/image/upload/v1777444013/"
+    "https://res.cloudinary.com/doh3hvrdz/image/upload/q_auto/f_auto/v1777444013/"
     "65cb94b385f8fa001e7f6fb7_hhlhzt.jpg"
 )
 DEFAULT_FOOTER_LOGO_URL = (
