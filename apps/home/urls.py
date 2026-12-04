@@ -55,12 +55,6 @@ urlpatterns = [
     uon_path("claim-profile/verify/", ProfileClaimVerifyView.as_view(), "uon_alumni_claim_verify"),
     uon_path("claim-profile/continue/", ProfileClaimContinueView.as_view(), "uon_alumni_claim_continue"),
 
-    # Phone-as-login (2026-09-07, todo.md 0.4) -- a parallel credential to
-    # Google, shown alongside it on templates/account/login.html. See
-    # apps.home.views' PhoneLogin* views and apps.user.backends.PhoneOTPBackend.
-    uon_path("login/phone/", PhoneLoginRequestView.as_view(), "phone_login_request"),
-    uon_path("login/phone/verify/", PhoneLoginVerifyView.as_view(), "phone_login_verify"),
-
     # C.1 (todo.md): these three names are exactly what Article/Event/
     # Chapter.get_absolute_url() already reverse() against -- adding
     # them is what turns those from a NoReverseMatch 500 into a real page.

@@ -14,10 +14,10 @@
     {% include "snippets/navbar.html" %}
 
     <section class="max-w-full min-h-screen mx-auto flex items-center justify-center px-4 py-8">
-    <div class="w-full max-w-md">
+    <div class="w-full max-w-xl">
 
         {# Card -- crest lives inside it, not as a separate block above #}
-        <div class="bg-white rounded-sm shadow px-8 py-10">
+        <div class="bg-white rounded-sm shadow px-8 py-10 min-h-[34rem] flex flex-col justify-center">
 
             {% load static %}
             <div class="text-center mb-6">
@@ -27,7 +27,7 @@
                 <h1 class="text-xl font-semibold text-black">University of Nairobi Alumni Association</h1>
                 <p class="mt-3 text-lg font-semibold text-black">Sign in to your account</p>
                 <p class="mt-1 text-sm text-slate-500">
-                    Sign in with Google or your phone number.
+                    Sign in with your Google account.
                 </p>
             </div>
 
@@ -63,35 +63,6 @@
                     Continue with Google
                 </a>
             {% endif %}
-
-            {% comment %}
-            Phone-as-login (todo.md 0.4) -- a real, parallel credential to
-            Google, not a recovery detour. Both options sit on this same
-            screen so the visitor picks either.
-            {% endcomment %}
-            <div class="my-6 flex items-center gap-3">
-                <div class="flex-1 h-px bg-slate-200"></div>
-                <span class="text-xs uppercase tracking-wide text-slate-400">Or</span>
-                <div class="flex-1 h-px bg-slate-200"></div>
-            </div>
-
-            <form method="post" action="{% url 'home:phone_login_request' %}">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ request.GET.next }}">
-                <label for="id_phone_login" class="block text-sm font-medium text-slate-700 mb-1">
-                    Sign in with your phone number
-                </label>
-                <div class="flex gap-2">
-                    <input type="tel" id="id_phone_login" name="phone" required
-                           autocomplete="tel" placeholder="0712345678"
-                           class="flex-1 h-11 rounded-lg border border-slate-300 px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-slate-400">
-                    <button type="submit"
-                            class="h-11 px-4 rounded-lg bg-[#38b6ff] text-sm font-medium text-white hover:opacity-90 transition focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-slate-400">
-                        Send code
-                    </button>
-                </div>
-                <p class="mt-1 text-xs text-slate-500">We'll send a 6-digit code to this number via WhatsApp.</p>
-            </form>
 
             <p class="mt-4 text-center text-xs text-slate-500">
                 Don't remember which email you used?

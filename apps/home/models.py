@@ -1940,31 +1940,37 @@ class EmailLog(models.Model):
 
 
 class ProfileClaimVerification(models.Model):
-    """One row per OTP verification attempt -- either half of the "find my
-    profile" search (matched or not; unmatched rows exist purely so
-    IP-throttling has timestamps to count, without a second model), or a
-    direct phone-as-login attempt (2026-09-07, todo.md 0.4). `purpose`
-    distinguishes the two: CLAIM connects a Google sign-in to an imported
-    alumni record when the visitor's Google email matches none of the
-    on-file emails; LOGIN authenticates the visitor directly (see
-    apps.user.backends.PhoneOTPBackend), no Google involved. Kept as one
-    model rather than two -- same OTP mechanics (generate/hash/throttle/
-    lock out), same shape, just a different ending. Never stores the raw
-    submitted email/phone -- not needed for throttling, and it's needless
-    retention of a stranger's guess."""
+    """One row per OTP verification attempt on the "find my profile"
+    search (matched or not; unmatched rows exist purely so IP-throttling
+    has timestamps to count, without a second model) -- connects a
+    Google sign-in to an imported alumni record when the visitor's
+    Google email matches none of the on-file emails. Never stores the
+    raw submitted email/phone -- not needed for throttling, and it's
+    needless retention of a stranger's guess.
+
+    `purpose` and `Purpose.LOGIN` exist for a direct phone-as-login
+    attempt that shipped 2026-09-07 (todo.md 0.4) and was removed
+    2026-12-04 (see docs/remove-phone-login-apply-2026-12-04.md) --
+    Google is the only real authenticator now, "find my profile" the
+    only other path. Left in place rather than rolled back in a
+    migration: every row is `Purpose.CLAIM` going forward regardless."""
 
     class Channel(models.TextChoices):
         EMAIL = "email", _("Email")
-        PHONE = "phone", _("Phone")  # not wired to a sender yet
+        # Never actually wired to a real sender (apps/home/sms.py's
+        # WhatsAppGateway always was, and remains, a logging stub) --
+        # kept for historical rows only; nothing creates a new PHONE-
+        # channel row since 2026-12-04.
+        PHONE = "phone", _("Phone")
 
     class Status(models.TextChoices):
         PENDING = "pending", _("Pending")
         VERIFIED = "verified", _("Verified")
-        CONSUMED = "consumed", _("Consumed")  # connected to a Google identity, or logged in directly
+        CONSUMED = "consumed", _("Consumed")  # connected to a Google identity
 
     class Purpose(models.TextChoices):
         CLAIM = "claim", _("Claim profile")
-        LOGIN = "login", _("Direct login")
+        LOGIN = "login", _("Direct login")  # unused since 2026-12-04, see class docstring
 
     OTP_EXPIRY_MINUTES = 10
     MAX_ATTEMPTS = 5

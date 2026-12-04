@@ -291,7 +291,7 @@
                         <button type="submit" class="px-3 xl:px-4 py-1.5 transition font-light bg-black text-white hover:bg-[#38b6ff] hover:text-white cursor-pointer whitespace-nowrap">Sign Out</button>
                     </form>
                 {% else %}
-                    <a href="/accounts/google/login/" class="px-3 xl:px-4 py-1.5 transition font-light bg-black text-white hover:bg-[#38b6ff] hover:text-white cursor-pointer whitespace-nowrap">Sign In</a>
+                    <a href="{% url 'account_login' %}" class="px-3 xl:px-4 py-1.5 transition font-light bg-black text-white hover:bg-[#38b6ff] hover:text-white cursor-pointer whitespace-nowrap">Sign In</a>
                 {% endif %}
             </div>
 
@@ -508,7 +508,7 @@
                                     <button type="submit" class="w-full block px-3 py-2 transition font-light bg-black text-white hover:bg-[#38b6ff] hover:text-white cursor-pointer text-center">Sign Out</button>
                                 </form>
                             {% else %}
-                                <a href="/accounts/google/login/" class="w-full block px-3 py-2 transition font-light bg-black text-white hover:bg-[#38b6ff] hover:text-white cursor-pointer text-center">Sign In</a>
+                                <a href="{% url 'account_login' %}" class="w-full block px-3 py-2 transition font-light bg-black text-white hover:bg-[#38b6ff] hover:text-white cursor-pointer text-center">Sign In</a>
                             {% endif %}
                         </div>
                     </div>

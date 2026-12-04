@@ -2424,7 +2424,13 @@ class ProfileClaimSendCodeChannelTests(TestCase):
         ).isoformat()
         session.save()
 
-    def test_phone_channel_is_used_when_requested_and_on_file(self):
+    def test_a_phone_channel_request_is_ignored_even_when_on_file(self):
+        """2026-12-04 (see docs/remove-phone-login-apply-2026-12-04.md):
+        the view no longer offers a channel choice at all -- every claim
+        goes out by email, regardless of a stray/stale "channel": "phone"
+        POST value (an old bookmarked form, a crafted request) and
+        regardless of whether the matched user even has a phone on
+        file."""
         user = _make_user("withphone@example.com", phone="+254712345678")
         self._search_then_ready_to_send(user)
 
@@ -2435,7 +2441,7 @@ class ProfileClaimSendCodeChannelTests(TestCase):
         )
 
         claim = ProfileClaimVerification.objects.get(user=user)
-        self.assertEqual(claim.channel, ProfileClaimVerification.Channel.PHONE)
+        self.assertEqual(claim.channel, ProfileClaimVerification.Channel.EMAIL)
 
     def test_phone_channel_falls_back_to_email_when_not_on_file(self):
         """The request is client-supplied POST data -- re-validated

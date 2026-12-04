@@ -149,8 +149,6 @@ AUTH_USER_MODEL = 'user.User'
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
-    # Phone-as-login OTP (todo.md 0.4) -- apps/user/backends.py.
-    'apps.user.backends.PhoneOTPBackend',
 ]
 
 # ─────────────────────────────────────────────

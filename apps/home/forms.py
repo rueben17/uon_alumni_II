@@ -522,28 +522,6 @@ class ProfileClaimCodeForm(TailwindStyledFormMixin, forms.Form):
         return raw
 
 
-class PhoneLoginRequestForm(TailwindStyledFormMixin, forms.Form):
-    """Step 1 of phone-as-login (todo.md 0.4) -- a phone number typed on
-    the login page itself, same field shape as ProfileClaimSearchForm's
-    but required (not optional/either-or): this form's only job is to log
-    the visitor in, not to search."""
-
-    phone = forms.CharField(max_length=20, label="Phone number")
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["phone"].widget.attrs["placeholder"] = "0712345678"
-        self.fields["phone"].widget.attrs["autocomplete"] = "tel"
-        self.apply_tailwind_styling()
-
-    def clean_phone(self):
-        raw = self.cleaned_data.get("phone")
-        try:
-            return normalize_phone(raw)
-        except InvalidPhoneNumber as exc:
-            raise forms.ValidationError(exc.messages[0])
-
-
 class AlumniDigitalIDApplicationForm(TailwindStyledFormMixin, forms.ModelForm):
     """Apply for (or resubmit) the Alumni Digital ID photo (2026-08-21) --
     the ONLY editable field on this form; everything else shown alongside
